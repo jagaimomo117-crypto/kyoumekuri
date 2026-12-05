@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>きょうめくり</title>
+<meta name="description" content="毎朝1枚めくる、日めくりの占い。誕生日の月で決まる12タイプのランキング、今日の運勢、今日の1枚。">
+<meta name="share-base" content="https://jagaimomo117-crypto.github.io/kyoumekuri/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE  a friendly morning companion: short, bright, never scary. "今日はこういう日" not "気をつけろ"
+   IDEA   a tear-off daily calendar (日めくりカレンダー): one paper page per day, red Sunday / blue Saturday numerals, a perforation, tomorrow's page peeking below
+   PICTURE the calendar page itself: a huge date numeral, a red rank stamp, four meters and the lucky color, drawn in HTML + SVG
+   COLOUR calendar red (strong) + Saturday blue (support) + highlighter yellow (accent) on near-white paper over a warm light-gray desk; night = charcoal desk, dark paper
+   TYPE   Dela Gothic One for the date numeral and headings + Zen Kaku Gothic New for text (fallback Hiragino Sans / Noto Sans JP)
+   LAYOUT left-aligned. phone: the page first, then ranking, card, share. wide: page on the left, ranking + card + share on the right */
+:root{color-scheme:light dark;
+--bg:light-dark(#efede8,#131417);
+--paper:light-dark(#ffffff,#1e2025);
+--paper2:light-dark(#f7f6f2,#25272d);
+--ink:light-dark(#1b1c20,#f0efeb);
+--sub:light-dark(#5a5c63,#aeb0b7);
+--line:light-dark(#e1ded7,#363840);
+--red:light-dark(#d93a24,#ff6c58);
+--blue:light-dark(#2347cc,#89a0ff);
+--yel:#ffd43b;
+--redsoft:light-dark(#fde8e4,#3b2421);
+--bluesoft:light-dark(#e7ecfd,#212842);
+--onyel:#1b1c20;
+--markc:light-dark(#ffd43b,rgba(255,212,59,.42))}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;overflow-x:clip;word-break:auto-phrase;overflow-wrap:anywhere}
+p{margin:0;text-wrap:pretty}
+h1,h2,h3{margin:0;font-family:"Dela Gothic One","Hiragino Sans","Noto Sans JP",sans-serif;font-weight:400;line-height:1.3}
+h2{font-size:24px}
+.small{font-size:14px;color:var(--sub)}
+.nw{white-space:nowrap}
+button,select,input{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}
+
+/* header */
+.top{max-width:1120px;margin:0 auto;padding:14px 16px 4px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{font-family:"Dela Gothic One",sans-serif;font-size:24px;line-height:1;display:flex;align-items:center;gap:8px}
+.logo svg{width:28px;height:28px;flex:none}
+.top .small{text-align:right}
+
+.wrap{max-width:1120px;margin:0 auto;padding:12px 16px 40px}
+.grid{display:grid;gap:28px}
+@media (min-width:960px){.grid{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start}.side{position:sticky;top:16px}}
+.col{display:grid;gap:28px}
+
+/* the calendar page */
+.pad{position:relative;padding-bottom:14px}
+.pad::before,.pad::after{content:"";position:absolute;left:10px;right:10px;bottom:6px;height:20px;background:var(--paper2);border:1px solid var(--line);border-radius:0 0 10px 10px}
+.pad::after{left:20px;right:20px;bottom:0;z-index:-1}
+.cal{position:relative;z-index:1;background:var(--paper);border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 2px 0 var(--line)}
+.cal-head{background:var(--red);color:#fff;padding:22px 20px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;position:relative}
+.cal-head::before{content:"";position:absolute;left:16px;right:16px;top:7px;height:8px;background:radial-gradient(circle,var(--bg) 3.2px,transparent 3.6px) 0 0/22px 8px repeat-x}
+.cal-head b{font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:24px;line-height:1}
+.cal-head span{font-size:14px;font-weight:700}
+.cal-body{padding:18px 20px 22px;display:grid;gap:18px}
+.datebar{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.dnum{font-family:"Dela Gothic One",sans-serif;font-size:clamp(96px,30vw,150px);line-height:.86;letter-spacing:-.02em}
+.dnum.sun{color:var(--red)}.dnum.sat{color:var(--blue)}
+.dow{display:block;font-weight:700;margin-top:8px}
+.stamp{flex:none;width:104px;height:104px;border-radius:50%;border:3px solid var(--red);color:var(--red);display:grid;place-content:center;text-align:center;transform:rotate(-8deg);margin-bottom:6px}
+.stamp b{font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:24px;line-height:1.1;display:block}
+.stamp span{font-size:14px;font-weight:700}
+.stamp.top1{background:var(--red);color:#fff}
+.tname{font-weight:700}
+.mark{background:linear-gradient(transparent 58%,var(--markc) 58%);padding:0 2px;color:inherit}
+.meters{display:grid;gap:14px}
+.meter-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.meter-h b{font-size:14px}
+.segs{display:flex;gap:4px}
+.seg{width:22px;height:10px;border-radius:3px;background:var(--line)}
+.seg.on{background:var(--blue)}
+.m-all .seg.on{background:var(--red)}
+.lucky{display:grid;grid-template-columns:1fr;gap:10px}
+@media (min-width:440px){.lucky{grid-template-columns:1fr 1fr}}
+.lk{background:var(--paper2);border-radius:10px;padding:12px 14px;display:grid;gap:2px}
+.lk .small{font-weight:700}
+.lk-c{display:flex;align-items:center;gap:8px;font-weight:700}
+.sw{width:22px;height:22px;border-radius:50%;flex:none;border:1px solid var(--line)}
+.word{font-weight:700;font-size:24px;line-height:1.5}
+.perf{height:14px;margin:0 -20px;background:radial-gradient(circle at 0 50%,var(--bg) 7px,transparent 7.5px) left/14px 14px no-repeat,radial-gradient(circle at 100% 50%,var(--bg) 7px,transparent 7.5px) right/14px 14px no-repeat;position:relative}
+.perf::after{content:"";position:absolute;left:14px;right:14px;top:6px;border-top:2px dashed var(--line)}
+.next{display:grid;gap:4px}
+.next .small{font-weight:700;color:var(--blue)}
+.shared-note{background:var(--bluesoft);border-radius:10px;padding:12px 14px;display:grid;gap:8px}
+.err{background:var(--redsoft);border-radius:10px;padding:12px 14px}
+
+/* form */
+.form{display:grid;gap:12px}
+.form-row{display:flex;gap:10px;flex-wrap:wrap}
+.form-row label{display:grid;gap:4px;font-size:14px;font-weight:700;flex:1 1 120px}
+select{min-height:48px;font-size:16px;border:2px solid var(--line);background:var(--paper);border-radius:10px;padding:0 12px;width:100%}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:10px 22px;border-radius:12px;border:0;background:var(--red);color:#fff;font-weight:700;cursor:pointer;text-decoration:none;text-align:center;width:100%}
+.btn.ink{background:var(--ink);color:var(--paper)}
+.btn.line{background:#06c755;color:#fff}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.5;cursor:default}
+.linkbtn{background:none;border:0;padding:10px 0;min-height:44px;font-size:14px;font-weight:700;color:var(--sub);text-decoration:underline;cursor:pointer}
+.btns{display:grid;gap:10px}
+.btns.three{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.btns.three .btn{padding:10px 12px;white-space:nowrap}
+
+/* sections */
+.sec{display:grid;gap:14px}
+.sec-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 10px}
+.box{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:18px}
+
+/* type profile */
+.type{display:grid;grid-template-columns:56px 1fr;gap:14px;align-items:start}
+.type .mo{width:56px;height:56px;border-radius:12px;background:var(--paper2);display:grid;place-items:center;color:var(--ink)}
+.type .mo svg{width:36px;height:36px}
+
+/* ranking */
+.rank{list-style:none;margin:0;padding:0;display:grid}
+.rank li{display:grid;grid-template-columns:44px 32px 1fr auto;gap:10px;align-items:center;padding:9px 6px;border-top:1px solid var(--line)}
+.rank li:first-child{border-top:0}
+.rank .n{font-family:"Dela Gothic One",sans-serif;font-size:24px;line-height:1;text-align:right}
+.rank li:nth-child(-n+3) .n{color:var(--red)}
+.rank svg{width:32px;height:32px}
+.rank .nm{font-weight:700;line-height:1.35}
+.rank .nm .small{display:block;font-weight:400}
+.chip{font-size:14px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--paper2);white-space:nowrap}
+.rank li.me{background:var(--yel);color:var(--onyel);border-radius:8px}
+.rank li.me .small{color:var(--onyel)}
+.rank li.me .n{color:var(--onyel)}
+.rank li.me .chip{background:#fff;color:var(--onyel)}
+
+/* card */
+.card-area{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+@media (max-width:420px){.card-area{grid-template-columns:1fr;justify-items:start}}
+.flip{width:168px;height:236px;perspective:900px;border:0;padding:0;background:none;cursor:pointer;display:block}
+.flip:disabled{cursor:default}
+.flip-in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,.7,.2,1)}
+.flip.open .flip-in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:12px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;display:grid}
+.back{background:#2347cc;color:#fff;place-items:center;background-image:linear-gradient(rgba(255,255,255,.18) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.18) 1px,transparent 1px);background-size:21px 21px;background-position:-1px -1px}
+.back div{background:#2347cc;padding:8px 10px;border-radius:8px;text-align:center;font-family:"Dela Gothic One",sans-serif;font-size:17px;line-height:1.3}
+.front{transform:rotateY(180deg);background:var(--paper);border:2px solid var(--ink);grid-template-rows:1fr auto;padding:10px}
+.front svg{width:100%;height:100%;color:var(--ink)}
+.front .cn{font-weight:700;text-align:center;border-top:2px solid var(--ink);padding-top:6px;font-size:14px}
+.art .cr{fill:var(--red)}.art .cb{fill:var(--blue)}.art .cy{fill:var(--yel)}
+.art .sr{stroke:var(--red)}.art .sb{stroke:var(--blue)}.art .sy{stroke:var(--yel)}
+@media (prefers-reduced-motion:reduce){.flip-in{transition:none}}
+.card-text{display:grid;gap:6px}
+.card-text .key{font-family:"Dela Gothic One",sans-serif;font-size:24px;line-height:1.3}
+
+/* share */
+.cpbox{width:100%;min-height:48px;font-size:16px;border:2px solid var(--blue);border-radius:10px;padding:8px 12px;background:var(--paper)}
+
+/* ads */
+.ad-slot{display:grid;gap:6px}
+.ad-label{font-size:14px;font-weight:700;color:var(--sub);display:flex;gap:8px;align-items:center}
+.ad-label i{font-style:normal;border:1.5px solid var(--sub);border-radius:4px;padding:0 6px;line-height:1.5}
+.ad{display:grid;grid-template-columns:64px 1fr auto;gap:14px;align-items:center;min-height:88px;padding:12px 16px;border-radius:10px;border:2px solid var(--line);background:var(--paper);text-decoration:none;color:var(--ink)}
+.ad:hover{border-color:var(--blue)}
+.ad svg{width:64px;height:64px}
+.ad b{display:block;line-height:1.4}
+.ad .small{display:block;line-height:1.55;margin-top:2px}
+.ad .go{font-size:14px;font-weight:700;color:var(--blue);white-space:nowrap}
+.ad-code{min-height:90px;display:grid;place-items:center}
+
+footer{max-width:1120px;margin:0 auto;padding:8px 16px 48px;display:grid;gap:18px}
+.foot{border-top:1px solid var(--line);padding-top:18px;display:grid;gap:6px}
+.selftest{padding:24px}
+.selftest pre{white-space:pre-wrap;font-size:14px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="6" width="24" height="22" rx="3" fill="#d93a24"/><rect x="4" y="13" width="24" height="15" rx="2" fill="#fff" stroke="#d93a24" stroke-width="2"/><circle cx="11" cy="9.5" r="1.6" fill="#fff"/><circle cx="21" cy="9.5" r="1.6" fill="#fff"/><path d="M12 18h8M12 22h5" stroke="#1b1c20" stroke-width="2" stroke-linecap="round"/></svg>きょうめくり</div>
+  <p class="small" id="topDate"></p>
+</header>
+<main class="wrap" id="app"><p>読み込み中…</p></main>
+<footer id="foot"></footer>
+
+<script>
+{
+/* ===================================================================
+   広告の設定（ADS）。ここを書きかえるだけで広告を入れかえられる。
+   slot: 'result'（占いの結果の下） / 'footer'（ページのいちばん下）
+   type: 'house'（自社広告。title・text・url） / 'code'（広告サービスのコードをそのまま貼る）
+   - url が空の自社広告は出さない。同じ slot に複数あれば、上から最初に出せるもの1つだけを出す
+   - claude.ai のページでは外の広告（AdSense など）のスクリプトは動かない。自分の公開先に移してから 'code' を使う
+   =================================================================== */
+const ADS = [
+  { slot:'result', type:'house', art:'soda', title:'恋いろソーダ', text:'2〜8人で遊ぶ相性診断。答えるとみんながクリームソーダに。無料・登録なし', url:'https://jagaimomo117-crypto.github.io/koiiro-soda/' },
+  { slot:'footer', type:'house', art:'sticker', title:'LINEスタンプ「片目だるま」', text:'がんばる日の返事に使える40個のスタンプ', url:'' },
+  { slot:'footer', type:'house', art:'soda', title:'恋いろソーダ', text:'友だちと遊べる相性診断。無料', url:'https://jagaimomo117-crypto.github.io/koiiro-soda/' },
+  // 例: 広告サービスのコード（自分の公開先に移したあと）。 html に、もらったコードをそのまま貼る
+  // { slot:'footer', type:'code', html:'<ins class="adsbygoogle" ...></ins><script async src="https://pagead2.googlesyndication.com/..."><\/script>' },
+];
+
+/* ===== 12タイプ（生まれた月で決まる。名前と文はすべてオリジナル） ===== */
+const TYPES=[
+ {name:'しろい便せん',good:'はじめること',desc:'まだ何も書いていない便せんのように、どんな話にも合わせられる人。最初の一行を書くのが得意で、みんなの「はじまり」をつくります。',mo:'<rect x="7" y="5" width="18" height="22" rx="2"/><path d="M11 11h10M11 15h10M11 19h6"/>'},
+ {name:'ココアの湯気',good:'なごませること',desc:'そばにいるだけで空気がやわらかくなる人。あたたかい言葉を、ちょうどいい温度で届けられます。',mo:'<path d="M7 13h15v7a6 6 0 0 1-6 6h-3a6 6 0 0 1-6-6z"/><path d="M22 15h2a3 3 0 0 1 0 6h-2"/><path d="M12 9c-1-2 1-3 0-5M17 9c-1-2 1-3 0-5"/>'},
+ {name:'つぼみのボタン',good:'タイミング',desc:'小さなきっかけを見のがさない人。準備がととのうと、ぱっと花のようにひらきます。',mo:'<circle cx="16" cy="16" r="10"/><circle cx="13" cy="13" r="1.2"/><circle cx="19" cy="13" r="1.2"/><circle cx="13" cy="19" r="1.2"/><circle cx="19" cy="19" r="1.2"/>'},
+ {name:'はるかぜ切符',good:'動き出すこと',desc:'新しい場所へ行くのが好きな人。行き先が決まっていなくても、まず乗ってみる軽さがあります。',mo:'<path d="M5 10h22v4a2 2 0 0 0 0 4v4H5v-4a2 2 0 0 0 0-4z"/><path d="M12 11v10" stroke-dasharray="2 2.5"/>'},
+ {name:'若葉のスニーカー',good:'つづけること',desc:'毎日少しずつ前に進む人。歩きなれた道でも、新しい発見を見つけるのが上手です。',mo:'<path d="M5 21v-8l6 2 4-3 4 4 8 3v2z"/><path d="M5 25h22"/>'},
+ {name:'あまおとピアノ',good:'聞くこと',desc:'人の気持ちの小さな音を聞き分ける人。静かな時間に、いいアイデアが浮かびます。',mo:'<rect x="5" y="8" width="22" height="16" rx="2"/><path d="M10.5 8v16M16 8v16M21.5 8v16"/><path d="M9 8v8h3V8M20 8v8h3V8" fill="currentColor"/>'},
+ {name:'ラムネのビー玉',good:'まっすぐさ',desc:'光をよく通す、まっすぐな人。思ったことを素直に言えるので、まわりが明るくなります。',mo:'<circle cx="16" cy="16" r="10"/><path d="M11 14a6 6 0 0 1 5-5"/>'},
+ {name:'ひまわり望遠鏡',good:'夢をえがくこと',desc:'遠くの目標を見つけるのが得意な人。好きなものの話になると、いちばん輝きます。',mo:'<circle cx="16" cy="14" r="4"/><path d="M16 4v3M16 21v7M6 14h3M23 14h3M9 7l2 2M23 7l-2 2M9 21l2-2M23 21l-2-2"/>'},
+ {name:'月見のしおり',good:'ふりかえること',desc:'物事の区切りを大事にする人。いったん立ち止まって考えるので、判断がていねいです。',mo:'<path d="M10 4h12v24l-6-5-6 5z"/><circle cx="16" cy="11" r="2.5"/>'},
+ {name:'どんぐりポケット',good:'集めること',desc:'小さな楽しみをたくさん集める人。ポケットの中に、みんなを笑わせる話を持っています。',mo:'<path d="M9 14h14c0 7-3 12-7 13-4-1-7-6-7-13z"/><path d="M7 14c0-4 4-6 9-6s9 2 9 6z"/><path d="M16 8V5"/>'},
+ {name:'毛糸のコンパス',good:'つなぐこと',desc:'人と人をゆるくつなぐ人。迷っている人に、さりげなく方向を示せます。',mo:'<circle cx="16" cy="16" r="10"/><path d="M16 8l3 8-3 8-3-8z"/>'},
+ {name:'あかりのリボン',good:'喜ばせること',desc:'がんばった人をちゃんと見ている人。お祝いやごほうびを考えるのが得意です。',mo:'<path d="M16 15c-4-6-10-6-10-1s6 4 10 1zM16 15c4-6 10-6 10-1s-6 4-10 1z"/><path d="M14 17l-4 9M18 17l4 9"/>'}
+];
+const TIER=['追い風','おだやか','ゆっくり','充電日'];
+const OPEN=[
+ ['思いついたことが、すっと形になる日。','まわりの追い風を感じられる日。','いつもより一歩先まで見通せる日。','声をかけると、うれしい返事が返ってきそうな日。','気分も体も軽く、何をしても楽しめる日。','小さなラッキーが続けて起こりそうな日。','あなたの得意が、自然と目立つ日。','やりたかったことに手をつけるのにぴったりの日。','人との縁がよく回る日。','朝のひらめきを信じてよさそうな日。'],
+ ['落ち着いて過ごすほど、いいことが見つかる日。','いつもの流れの中に、ちょっとした楽しみがある日。','コツコツ進めたことが、少しずつ実る日。','人の話に耳をかたむけると、ヒントがもらえる日。','ていねいさが、そのまま評価につながる日。','気になっていたことを片づけるのに向いた日。','肩の力をぬくと、うまく回り出す日。','バランスよく、おだやかに進める日。','新しい情報が入ってきやすい日。','自分のペースを守るほど、調子が上がる日。'],
+ ['急がず、目の前のことを一つずつ進めたい日。','予定を少しゆるめにすると、気持ちよく過ごせる日。','いつもと違う道を選ぶと、気分が変わる日。','深呼吸を一回はさむと、うまくいく日。','整理整頓で運の流れがよくなる日。','人に頼ることで、ぐっと楽になる日。','午後から少しずつ調子が上向く日。','小さな「できた」を数えると、元気が出る日。','好きな音楽が、いい切りかえになる日。','早めの準備が、自分を助けてくれる日。'],
+ ['今日は充電日。ゆっくり休むほど、明日がよくなります。','力をためる日。無理をしないことがいちばんの近道です。','立ち止まって、次の作戦を考えるのにちょうどいい日。','やさしいペースで過ごすほど、運が戻ってくる日。','いつもより早く寝るだけで、運が整う日。','自分をほめる回数を増やしたい日。','静かな場所で過ごすと、心が落ち着く日。','予定を一つ減らすと、気持ちに余白ができる日。','好きなものに少しふれるだけで、気分が上がる日。','ここから上がっていくだけの、スタートの日。']
+];
+const ACTION=['まずは机の上を3分だけ片づけてみて。','いつもより5分早く家を出ると、いいことがありそう。','飲み物をいつもと違うものにすると、気分が変わります。','メモを1行書くと、頭がすっきりします。','ありがとうを一回多く言ってみて。','スマホを置いて、空を見る時間をつくって。','やることを3つにしぼると、ぐっと進みます。','人の良いところを一つ見つけて伝えてみて。','好きな曲を1曲聴いてから始めると、はかどります。','階段を使うなど、体を少し動かすと運が動きます。','新しいお店やメニューを一つ試してみて。','迷ったら、明るい色の服や小物を選んで。','寝る前に、今日よかったことを一つ思い出して。','ゆっくり食事をとる時間をつくって。','返していない連絡を一つだけ返してみて。','いつもの道を一本変えて歩いてみて。','笑顔であいさつすると、流れがよくなります。','後回しにしていた小さなことを一つ終わらせて。','写真を1枚撮ってみると、いい発見がありそう。','温かい飲み物で一息つくと、ひらめきます。','本や記事を数ページ読むと、ヒントが見つかります。','窓をあけて空気を入れかえてみて。','財布やかばんの中を少し整えてみて。','友だちとたわいない話をすると、元気が出ます。'];
+const LOVE={
+ hi:['会話のテンポが合いやすい日。気になる人に話しかけるチャンス。','あなたの自然な笑顔が、いちばんの魅力になる日。','思いがけない人から連絡が来るかも。','ほめ言葉がまっすぐ届く日。素直に伝えてみて。','一緒にいる人との時間が、いつもより楽しく感じられる日。','新しい集まりに顔を出すと、いい縁がありそう。','相手の話をよく聞くほど、距離が近づきます。','共通の好きなものの話で盛り上がれそう。'],
+ mid:['あせらず、いつもどおりのやりとりを大切に。','小さな気づかいが、相手の心に残る日。','スタンプ一つでも、気持ちは伝わります。','好きなことに夢中な姿が、魅力的に映る日。','友だちとして楽しく過ごすことが、いちばんの近道。','返事を待つ時間も、楽しむくらいがちょうどいい日。','身だしなみを少し整えると、自信が出ます。','相手の予定を気づかう一言が好印象。'],
+ lo:['今日は自分を大切にする日。好きなことで心を満たして。','無理に動かなくても大丈夫。気持ちの整理にぴったりの日。','言葉の行きちがいが起きやすいので、ていねいな言い方を。','一人の時間を楽しむと、魅力がたまっていきます。','返事が遅くても気にしないで。相手にもペースがあります。','友だちと笑って過ごすと、運が戻ってきます。','鏡の前で笑顔を一回。それだけで十分です。','あせらず、まずは自分の気持ちを言葉にしてみて。']};
+const MONEY={
+ hi:['ちょっとしたお得に出会えそうな日。','ポイントやクーポンを見直すと、うれしい発見が。','欲しかった物を、ちょうどいい値段で見つけられそう。','人にした親切が、別の形で戻ってきそう。','お金の使い方がうまく決まる日。','使ったお金をメモすると、流れが見えてきます。','落ちていた小銭を見つけるような、小さなラッキーの気配。','必要な物だけを選ぶセンスがさえる日。'],
+ mid:['いつもどおりの使い方で安心な日。','コンビニに寄る回数を一回減らしてみて。','財布の中のレシートを整理すると、運が整います。','買う前に一晩おくと、いい判断ができます。','好きな物にお金を使うと、満足度が高い日。','ちょっとした節約がゲーム感覚で楽しめる日。','友だちと割り勘するときは、きちんと確認して。','使っていないサブスクを一つ見直すと、すっきりします。'],
+ lo:['今日は財布のひもを少しだけ固めに。','衝動買いは、明日まで待ってみて。','無料で楽しめることを探すと、意外と充実します。','お金の大きな決めごとは、別の日にするのがおすすめ。','落とし物に注意。財布の置き場所を決めておいて。','使ったお金をメモするだけで、運が戻ってきます。','おうちで過ごすと、心もお財布も満たされる日。','もらった物を大切に使うと、いいことがあります。']};
+const STUDY={
+ hi:['集中力が高まる日。むずかしい課題に取りかかるチャンス。','発表や提出物で、いい評価がもらえそう。','新しいことを覚えるのがスムーズな日。','アイデアがどんどん浮かぶ日。メモを手元に。','チームでの作業がうまく回る日。','質問すると、ちょうど欲しかった答えがもらえます。','朝のうちに大事なことを済ませると、一日が楽に。','得意なことで人の役に立てる日。'],
+ mid:['いつものペースで進めれば大丈夫な日。','25分がんばって5分休む、のリズムが合います。','ノートを見返すと、忘れていたことを思い出せます。','わからないところに印をつけておくだけでも前進。','締め切りを手帳に書き出すと、安心できます。','静かな場所を選ぶと、はかどる日。','人に説明してみると、理解が深まります。','小さな作業から片づけると、勢いがつきます。'],
+ lo:['今日は量より、ていねいさを大切に。','うっかりミスに気をつけて、見直しを一回。','むずかしいことは、明日の自分にまかせてもOK。','休憩をこまめにとると、効率が上がります。','得意な科目や作業から始めると、調子が出ます。','早めに寝て、明日の朝に取り組むのがおすすめ。','人に手伝ってもらうと、ぐっと楽になります。','完璧をめざさず、6割できたら合格の日。']};
+const COLORS=[['レモンイエロー','#f6d32d'],['ミントグリーン','#5cc9a7'],['さくらピンク','#f4a6b8'],['スカイブルー','#5aa9e6'],['オレンジ','#f28c28'],['ラベンダー','#a99ce0'],['ベージュ','#d8c3a5'],['ネイビー','#2c3e6b'],['ボルドー','#8a2a3b'],['オリーブ','#7f8c3a'],['ターコイズ','#2bb3b1'],['コーラル','#ff7f6e'],['ホワイト','#ffffff'],['チャコール','#3d3f45'],['からし色','#c9a227'],['ブラウン','#8b5e3c'],['シルバー','#b8bcc4'],['ピーチ','#ffb38a'],['エメラルド','#1f9d6b'],['アイボリー','#f2ead3'],['ライムグリーン','#a6d93a'],['ブルーグレー','#7a8fa6'],['ローズ','#d9577a'],['インディゴ','#3f4aa8']];
+const ITEMS=['付せん','白いハンカチ','リップクリーム','イヤホン','文庫本','折りたたみ傘','マグカップ','ヘアクリップ','3色ボールペン','ミントのガム','エコバッグ','腕時計','手帳','小さな鏡','ポストカード','お気に入りの靴下','キーホルダー','はちみつ','ハンドクリーム','消しゴム','パーカー','スニーカー','あたたかいお茶','定期入れ','クリップ','好きなお菓子','マスキングテープ','帽子','メガネふき','充電ケーブル','チョコレート','植物の写真','ノート','水筒','ヘアゴム','封筒','あめ玉','しおり','ステッカー','ハンドタオル'];
+const WORDS=['小さな一歩も、ちゃんと一歩。','今日のあなたは、いつもよりやさしい。','寄り道が近道になることもある。','笑った回数だけ、運は味方する。','できたことを数えよう。','好きなものは、好きでいい。','まずは5分だけ。','空いた時間は、ごほうびの時間。','言葉にすると、半分かなう。','深呼吸は、いちばん安いおまもり。','昨日より少しだけ、軽く。','あなたのペースが正解。','おいしいものは、正義。','迷ったら、わくわくする方へ。','人にやさしく、自分にもっとやさしく。','ちょっと早起き、ちょっとお得。','今日の「ありがとう」を集めよう。','失敗は、あとで笑い話になる。','無理しないのも、才能。','夕方の空を見上げてみて。','一つ終わらせたら、えらい。','となりの人と、ひとこと話そう。','ノートの余白に、いいことが来る。','水を一杯、気分をリセット。','好きな曲が、今日のテーマ曲。','休むことも、進むこと。','いつもの景色に、新しい色を。','声に出して笑うと、運がひらく。','準備は、未来の自分へのプレゼント。','手を動かすと、心が整う。','今日のラッキーは、身近なところに。','完璧より、楽しく。','誰かの「いいね」を、先に送ろう。','ゆっくりでも、止まらなければ大丈夫。','新しい言葉を一つ覚えよう。','好奇心は、いちばんの地図。','今日のがんばりは、明日の自信。','ひと休みのお茶が、運を呼ぶ。','自分をほめる練習をしよう。','まだ知らない自分に会える日。'];
+const HINTS=['明日は朝の時間がカギ。目覚ましを5分早めてみて。','明日は人とのつながりに追い風。久しぶりの人に連絡を。','明日は整理整頓が運を呼びます。今夜は机を少しだけ片づけて。','明日は新しいことに向いた日。やってみたいことを一つメモしておいて。','明日はのんびりが正解。今夜は早めに休んで。','明日は言葉に力がある日。伝えたいことを考えておいて。','明日は体を動かすと調子が上がりそう。歩きやすい靴で。','明日はひらめきの日。寝る前はスマホを置いてみて。','明日はお金の流れがよくなりそう。財布の中を整えておいて。','明日は笑顔がラッキーを運びます。','明日は勉強や仕事がはかどる予感。準備を少しだけ。','明日は聞き役になるといいことが。','明日は寄り道に発見あり。少し余裕をもって出かけて。','明日はおいしいものに縁がある日。','明日は一人の時間が充実しそう。好きな本を用意して。','明日はチームワークが光る日。','明日は小さな約束を守ると運が上がります。','明日は色を味方に。明るい小物を一つ持って。','明日は朝ごはんをしっかり食べるとツキが来ます。','明日は思い切りより、ていねいさが吉。','明日は写真に残したくなる場面がありそう。','明日は感謝を伝えると、流れがよくなります。','明日はゆっくり話すと、気持ちが伝わります。','明日は新しいお店や道との出会いがありそう。','明日は昨日の続きから。今日の終わりに、しおりのようなメモを。','明日は自分のためのごほうびを用意して。','明日はリズムの日。好きな曲で一日を始めて。','明日は空を見上げるといいことが。','明日は早めの行動が吉。持ち物を今夜そろえて。','明日はあたたかい飲み物が運を整えます。'];
+
+/* ===== 今日の1枚（22枚。名前・意味・絵はすべてオリジナル） ===== */
+const CARDS=[
+ {n:'ひらいた窓',k:'新しい風',m:'窓をあけると空気が入れかわるように、今日は新しい考えを一つ取り入れると流れが変わります。',a:'<rect x="34" y="30" width="52" height="70" rx="3"/><path d="M60 30v70M34 65h52"/><path d="M34 30l-16 8v70l16-8M86 30l16 8v70l-16-8"/><circle cx="48" cy="46" r="7" class="cy"/>'},
+ {n:'紙ひこうき',k:'とどける',m:'思っていることを、軽い気持ちで飛ばしてみて。完璧な言葉じゃなくても、ちゃんと届きます。',a:'<path d="M16 70l88-36-30 76-16-26z" class="cb"/><path d="M58 84l46-50"/><path d="M14 112c10-6 20-6 30 0" stroke-dasharray="4 7"/>'},
+ {n:'はしご',k:'一段ずつ',m:'大きな目標も、一段ずつなら登れます。今日は「次の一段」だけを決めましょう。',a:'<path d="M42 30v100M78 30v100M42 48h36M42 72h36M42 96h36M42 120h36"/><path class="cy" d="M60 6l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z"/>'},
+ {n:'鍵',k:'答えは手の中',m:'探している答えは、もう持っているのかも。前に書いたメモや、言われた言葉を思い出して。',a:'<circle cx="42" cy="70" r="20" class="cy"/><circle cx="42" cy="70" r="7"/><path d="M62 70h44M92 70v14M102 70v10"/>'},
+ {n:'砂時計',k:'待つ力',m:'今は砂が落ちるのを待つ時間。あせらなくても、ちょうどいい時が来ます。',a:'<path d="M36 18h48M36 122h48M42 18c0 30 36 30 36 52s-36 22-36 52M78 18c0 30-36 30-36 52s36 22 36 52"/><path class="cy" d="M48 114l12-16 12 16z"/>'},
+ {n:'傘',k:'そなえ',m:'少しの準備が、あとで自分を助けてくれる日。持ち物や予定を一度見直して。',a:'<path d="M16 68a44 44 0 0 1 88 0z" class="cr"/><path d="M60 68v42a9 9 0 0 1-18 0"/><path d="M60 24v-8"/>'},
+ {n:'灯台',k:'目じるし',m:'迷ったら、自分が大事にしたいことを思い出して。それが今日の目じるしです。',a:'<path d="M46 126l7-74h14l7 74z"/><path d="M50 100h20M52 76h16"/><rect x="52" y="34" width="16" height="18" class="cy"/><path d="M46 34h28L60 20z" class="cr"/><path d="M78 40l26-10M78 46l26 10M42 40l-26-10M42 46l-26 10" stroke-dasharray="3 6"/>'},
+ {n:'糸電話',k:'つながる声',m:'文字より声のほうが伝わる日。短い電話や、直接話す時間をつくってみて。',a:'<path d="M12 50h18l8 10v14l-8 10H12z" class="cb"/><path d="M108 50H90l-8 10v14l8 10h18z" class="cr"/><path d="M38 67c14 12 30 12 44 0"/>'},
+ {n:'ひらいた本',k:'まなび',m:'新しいことを知るほど、運が広がる日。気になっていたことを少し調べてみて。',a:'<path d="M60 40c-14-10-30-10-44-6v76c14-4 30-4 44 6 14-10 30-10 44-6V34c-14-4-30-4-44 6z"/><path d="M60 40v76"/><path d="M26 56h22M26 68h22M26 80h14M72 56h22M72 68h16"/><path d="M84 34v22l6-5 6 5V34" class="cr"/>'},
+ {n:'マグカップ',k:'ひと休み',m:'がんばりすぎたら、温かい飲み物で一息。休んだ分だけ、また進めます。',a:'<path d="M28 54h50v40a16 16 0 0 1-16 16H44a16 16 0 0 1-16-16z" class="cr"/><path d="M78 64h8a12 12 0 0 1 0 24h-8"/><path d="M44 42c-4-8 4-10 0-20M62 42c-4-8 4-10 0-20"/>'},
+ {n:'地図',k:'計画',m:'行きたい場所を書き出すと、道が見えてきます。今日は予定を立てるのに向いた日。',a:'<path d="M16 34l28-10 32 10 28-10v84l-28 10-32-10-28 10z"/><path d="M44 24v84M76 34v84"/><path d="M28 92c12-22 28 6 44-14s18-14 22-18" stroke-dasharray="4 6"/><circle cx="94" cy="56" r="6" class="cr"/>'},
+ {n:'風船',k:'かるさ',m:'考えすぎずに、気持ちを軽く。楽しいほうを選ぶと、ふわっと上がっていけます。',a:'<ellipse cx="60" cy="52" rx="26" ry="32" class="cy"/><path d="M60 84l-5 7h10z"/><path d="M60 91c-8 12 8 20 0 34"/>'},
+ {n:'三日月',k:'育つ途中',m:'まだ途中でも大丈夫。少しずつ満ちていく、いい時期です。',a:'<path d="M74 22a48 48 0 1 0 0 96 38 38 0 1 1 0-96z" class="cy"/><circle cx="92" cy="40" r="4" class="cb"/><circle cx="100" cy="70" r="2.5"/>'},
+ {n:'しおり',k:'つづきから',m:'前にやめたことを、続きから始めるのにいい日。最初からやり直さなくてOK。',a:'<rect x="26" y="20" width="68" height="100" rx="4"/><path d="M70 20v46l-9-8-9 8V20" class="cr"/><path d="M36 84h44M36 98h30"/>'},
+ {n:'にじ',k:'雨のあと',m:'少し前の大変だったことが、いい経験に変わる日。空を見上げてみて。',a:'<path d="M14 104a46 46 0 0 1 92 0" class="sr" stroke-width="7"/><path d="M27 104a33 33 0 0 1 66 0" class="sy" stroke-width="7"/><path d="M40 104a20 20 0 0 1 40 0" class="sb" stroke-width="7"/><path d="M10 116h100"/>'},
+ {n:'手紙',k:'ことば',m:'「ありがとう」や「おつかれさま」を、言葉にして伝えると運がひらきます。',a:'<rect x="16" y="38" width="88" height="62" rx="4"/><path d="M16 42l44 30 44-30"/><rect x="80" y="46" width="16" height="18" class="cb"/>'},
+ {n:'ろうそく',k:'集中',m:'一つのことに火をともすように、今日はやることをしぼると力が出ます。',a:'<rect x="48" y="62" width="24" height="58" rx="3" class="cb"/><path d="M60 62v-8"/><path class="cy" d="M60 22c10 12 10 20 0 28-10-8-10-16 0-28z"/><path d="M34 120h52"/>'},
+ {n:'ブランコ',k:'リズム',m:'行ったり来たりしても大丈夫。こいでいるうちに、だんだん高く上がります。',a:'<path d="M18 22h84M22 22l-8 104M98 22l8 104"/><path d="M48 22v62M72 22v62"/><rect x="40" y="84" width="40" height="9" rx="3" class="cr"/>'},
+ {n:'自転車',k:'バランス',m:'止まるとふらつくけど、こぎ出せば安定します。まずは少しだけ動いてみて。',a:'<circle cx="32" cy="92" r="20"/><circle cx="88" cy="92" r="20"/><path d="M32 92l20-30h30l6 30M52 62l12 30h24M64 92l18-30M46 54h12M78 50h12"/><circle cx="64" cy="92" r="5" class="cr"/>'},
+ {n:'星',k:'ねがい',m:'かなえたいことを一つ、心の中で決めてみて。願いを持つだけで、目が向く先が変わります。',a:'<path class="cy" d="M60 18l12 26 28 3-21 19 6 28-25-14-25 14 6-28-21-19 28-3z"/><path d="M28 118l6-6M92 118l-6-6M60 126v-8"/>'},
+ {n:'片方の手袋',k:'さがしもの',m:'なくしたと思っていた物や縁が、ひょっこり戻ってくるかも。',a:'<path d="M42 120V70l-9-18a5 5 0 0 1 9-5l6 12V28a5 5 0 0 1 10 0v26-30a5 5 0 0 1 10 0v30-24a5 5 0 0 1 10 0v26-16a5 5 0 0 1 10 0v40c0 16-7 24-12 28v10z" class="cr"/><path d="M42 106h44"/>'},
+ {n:'植木鉢',k:'育てる',m:'毎日の小さな水やりが、ちゃんと根を育てています。続けていることを信じて。',a:'<path d="M36 84h48l-6 36H42z" class="cr"/><path d="M32 76h56v8H32z"/><path d="M60 76V42"/><path class="cb" d="M60 56c-16 0-22-12-22-22 14 0 22 8 22 22zM60 48c0-14 8-22 22-22 0 12-8 22-22 22z"/>'}
+];
+const AD_ART={
+ soda:'<path d="M20 18h24l-4 30H24z" fill="currentColor" opacity=".12"/><path d="M20 18h24l-4 30H24zM32 48v8M24 56h16"/><circle cx="32" cy="14" r="7" fill="#ffd43b"/><circle cx="38" cy="8" r="2.6" fill="#d93a24" stroke="none"/><path d="M27 30l2 2M35 36l2 2"/>',
+ sticker:'<rect x="12" y="12" width="40" height="40" rx="10"/><path d="M40 52c0-7 5-12 12-12"/><path d="M24 30h4M36 30h4M26 40c4 3 8 3 12 0"/>'
+};
+
+/* ===== 小さな道具 ===== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const DOW=['日','月','火','水','木','金','土'];
+function h32(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}h=Math.imul(h^(h>>>16),2246822507);h=Math.imul(h^(h>>>13),3266489909);return (h^(h>>>16))>>>0}
+function rng(seed){let a=h32(seed);return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^(a>>>15),1|a);t=t+Math.imul(t^(t>>>7),61|t)^t;return((t^(t>>>14))>>>0)/4294967296}}
+const pick=(r,arr)=>arr[Math.floor(r()*arr.length)];
+/* 日付は端末の「今日」（ローカル時刻）。toISOString は使わない */
+const keyOf=d=>''+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate());
+function dateOf(k){if(!/^\d{8}$/.test(k))return null;const y=+k.slice(0,4),m=+k.slice(4,6),d=+k.slice(6,8);if(y<2000||y>2099)return null;const dt=new Date(y,m-1,d);return dt.getFullYear()===y&&dt.getMonth()===m-1&&dt.getDate()===d?dt:null}
+const daysIn=m=>[31,29,31,30,31,30,31,31,30,31,30,31][m-1];
+/* タイプ: 生まれた月で決まる（1月生まれ→しろい便せん … 12月生まれ→あかりのリボン）。2月29日も2月 */
+function typeOf(m,d){m=+m;d=+d;if(!Number.isInteger(m)||!Number.isInteger(d)||m<1||m>12||d<1||d>daysIn(m))return -1;return m-1}
+
+/* ===== 今日の運勢（日付とタイプだけで決まる） ===== */
+function ranking(k){const r=rng('rank|'+k),a=[0,1,2,3,4,5,6,7,8,9,10,11];for(let i=11;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const lvl=s=>s>=4?'hi':s===3?'mid':'lo';
+function fortune(k,t){
+  const order=ranking(k),rank=order.indexOf(t)+1,tier=Math.floor((rank-1)/3);
+  const r=rng('f|'+k+'|'+t);
+  const all=Math.round(5-(rank-1)*3/11);
+  const cat=()=>Math.max(1,Math.min(5,all+Math.floor(r()*3)-1));
+  const love=cat(),money=cat(),study=cat();
+  const f={k,t,rank,tier,stars:{all,love,money,study},
+    overall:pick(r,OPEN[tier])+pick(r,ACTION),
+    love:pick(r,LOVE[lvl(love)]),money:pick(r,MONEY[lvl(money)]),study:pick(r,STUDY[lvl(study)]),
+    color:pick(r,COLORS),item:pick(r,ITEMS),word:pick(r,WORDS),hint:pick(r,HINTS)};
+  f.card=Math.floor(rng('c|'+k+'|'+t)()*CARDS.length);
+  return f}
+
+/* ===== 結果のリンク（#r-20261205-t03） ===== */
+const base=()=>{const m=document.querySelector('meta[name=share-base]'),c=m&&m.content.trim();return c||location.href.split('#')[0]};
+const shareHash=(k,t)=>'r-'+k+'-t'+pad(t+1);
+function parseShare(h){const m=/^r-(\d{8})-t(\d{2})$/.exec(h||'');if(!m)return null;const t=+m[2]-1;if(t<0||t>11||!dateOf(m[1]))return null;return{k:m[1],t}}
+
+/* ===== 保存（この端末の中だけ） ===== */
+const KEY='kyoumekuri:v1',DKEY='kyoumekuri:drawn';
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+function loadBD(){try{const v=JSON.parse(store.get(KEY)||'null');return v&&typeOf(v.m,v.d)>=0?{m:+v.m,d:+v.d}:null}catch(e){return null}}
+
+/* ===== 広告 ===== */
+function pickAd(slot,list){for(const a of (Array.isArray(list)?list:[])){if(!a||a.slot!==slot)continue;
+  if(a.type==='house'&&a.title&&typeof a.url==='string'&&/^https:\/\/\S+$/.test(a.url.trim()))return a;
+  if(a.type==='code'&&typeof a.html==='string'&&a.html.trim())return a}return null}
+function adHTML(a){if(!a)return '';
+  if(a.type==='code')return '<div class="ad-slot"><p class="ad-label"><i>広告</i>スポンサー</p><div class="ad-code" data-code="1"></div></div>';
+  return '<div class="ad-slot"><p class="ad-label"><i>PR</i>だるま。の自社広告</p><a class="ad" href="'+esc(a.url.trim())+'" target="_blank" rel="noopener"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(AD_ART[a.art]||AD_ART.sticker)+'</svg><span><b>'+esc(a.title)+'</b><span class="small">'+esc(a.text||'')+'</span></span><span class="go">ひらく</span></a></div>'}
+function mountAds(root){root.querySelectorAll('[data-adslot]').forEach(el=>{const a=pickAd(el.dataset.adslot,ADS);el.innerHTML=adHTML(a);el.hidden=!a;
+  if(a&&a.type==='code'){const box=el.querySelector('.ad-code');try{box.innerHTML=a.html;box.querySelectorAll('script').forEach(o=>{const s=document.createElement('script');for(const at of o.attributes)s.setAttribute(at.name,at.value);s.text=o.text;o.replaceWith(s)})}catch(e){}}})}
+
+/* ===== 画面 ===== */
+let NOW=new Date(),BD=null,DEMO=null,FLASH='';
+const svgMo=(t,cls)=>'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"'+(cls?' class="'+cls+'"':'')+'>'+TYPES[t].mo+'</svg>';
+const segs=(n,label)=>'<span class="segs" role="img" aria-label="'+label+' 5段階中'+n+'">'+[1,2,3,4,5].map(i=>'<span class="seg'+(i<=n?' on':'')+'"></span>').join('')+'</span>';
+const md=dt=>(dt.getMonth()+1)+'月'+dt.getDate()+'日';
+const mdw=dt=>md(dt)+'（'+DOW[dt.getDay()]+'）';
+
+function view(){ /* いま何を見せるか */
+  const h=(DEMO?DEMO.hash:location.hash.slice(1))||'';
+  const today=keyOf(NOW);
+  if(h.startsWith('r-')){const s=parseShare(h);if(s)return{mode:'shared',k:s.k,t:s.t,today};return{mode:'error',k:today,t:BD?typeOf(BD.m,BD.d):-1,today}}
+  return{mode:'today',k:today,t:BD?typeOf(BD.m,BD.d):-1,today}}
+
+function formHTML(){const m=BD?BD.m:1,d=BD?BD.d:1;
+  let mo='',da='';for(let i=1;i<=12;i++)mo+='<option value="'+i+'"'+(i===m?' selected':'')+'>'+i+'月</option>';
+  for(let i=1;i<=daysIn(m);i++)da+='<option value="'+i+'"'+(i===d?' selected':'')+'>'+i+'日</option>';
+  return '<form class="form" id="bdForm"><p class="tname">誕生日を入れると、あなたの今日がめくれます</p><div class="form-row"><label>生まれた月<select id="bdM">'+mo+'</select></label><label>生まれた日<select id="bdD">'+da+'</select></label></div><button class="btn" type="submit">今日をめくる</button><p class="small">誕生日はこの端末の中だけに保存します。どこにも送りません。</p></form>'}
+
+function pageHTML(v){
+  const dt=dateOf(v.k),dw=dt.getDay(),cls=dw===0?' sun':dw===6?' sat':'';
+  const head='<div class="cal-head"><b>'+dt.getFullYear()+'年 '+(dt.getMonth()+1)+'月</b><span>'+(v.mode==='shared'&&v.k!==v.today?'この日のページ':'今日のページ')+'</span></div>';
+  let top='';
+  if(v.mode==='error')top+='<p class="err link-error" role="alert">このリンクは読み込めませんでした。リンクが途中で切れているかもしれません。今日のページを表示しています。</p>';
+  if(v.mode==='shared')top+='<div class="shared-note"><p><b>送られてきた結果</b>: '+mdw(dt)+'の「'+esc(TYPES[v.t].name)+'」タイプ</p><button class="btn ghost" type="button" data-act="mine">自分の今日を見る</button></div>';
+  if(v.t<0){const first=ranking(v.k)[0];
+    return '<div class="pad"><article class="cal" id="page">'+head+'<div class="cal-body">'+top+'<div class="datebar"><div><span class="dnum'+cls+'">'+dt.getDate()+'</span><span class="dow">'+DOW[dw]+'曜日</span></div></div><p>今日の1位は <b class="mark">'+esc(TYPES[first].name)+'</b> タイプ（'+(first+1)+'月生まれ）。</p>'+formHTML()+'</div></article></div>'}
+  const f=fortune(v.k,v.t),T=TYPES[v.t];
+  return '<div class="pad"><article class="cal" id="page">'+head+'<div class="cal-body">'+top+
+   '<div class="datebar"><div><span class="dnum'+cls+'">'+dt.getDate()+'</span><span class="dow">'+DOW[dw]+'曜日</span></div><div class="stamp'+(f.rank===1?' top1':'')+'" role="img" aria-label="12タイプ中'+f.rank+'位"><b>'+f.rank+'位</b><span>'+TIER[f.tier]+'</span></div></div>'+
+   '<p class="tname"><span class="mark">'+esc(T.name)+'</span> タイプの'+(v.mode==='shared'&&v.k!==v.today?md(dt)+'の運勢':'今日')+'</p>'+
+   '<div class="meters">'+
+    '<div class="m-all"><div class="meter-h"><b>総合</b>'+segs(f.stars.all,'総合')+'</div><p>'+esc(f.overall)+'</p></div>'+
+    '<div><div class="meter-h"><b>恋愛</b>'+segs(f.stars.love,'恋愛')+'</div><p>'+esc(f.love)+'</p></div>'+
+    '<div><div class="meter-h"><b>お金</b>'+segs(f.stars.money,'お金')+'</div><p>'+esc(f.money)+'</p></div>'+
+    '<div><div class="meter-h"><b>勉強・仕事</b>'+segs(f.stars.study,'勉強・仕事')+'</div><p>'+esc(f.study)+'</p></div>'+
+   '</div>'+
+   '<div class="lucky"><div class="lk"><span class="small">ラッキーカラー</span><span class="lk-c"><span class="sw" style="background:'+f.color[1]+'"></span>'+esc(f.color[0])+'</span></div><div class="lk"><span class="small">ラッキーアイテム</span><b>'+esc(f.item)+'</b></div></div>'+
+   '<div><p class="small"><b>今日のひとこと</b></p><p class="word">'+esc(f.word)+'</p></div>'+
+   '<div class="perf" aria-hidden="true"></div>'+
+   '<div class="next"><p class="small">明日のヒント</p><p>'+esc(f.hint)+'</p></div>'+
+  '</div></article></div>'}
+
+function typeHTML(v){if(v.t<0||v.mode==='shared')return '';const T=TYPES[v.t];
+  return '<section class="sec box" id="type"><div class="type"><div class="mo">'+svgMo(v.t)+'</div><div><h2>'+esc(T.name)+'</h2><p class="small">'+(v.t+1)+'月生まれのタイプ・得意なこと: '+esc(T.good)+'</p></div></div><p>'+esc(T.desc)+'</p><div><button class="linkbtn" type="button" data-act="edit">誕生日を変える</button>　<button class="linkbtn" type="button" data-act="forget">保存した誕生日を消す</button></div><div id="editBox" hidden>'+formHTML()+'</div></section>'}
+
+function rankHTML(v){const dt=dateOf(v.k),order=ranking(v.k);
+  return '<section class="sec" id="rank"><div class="sec-h"><h2>12タイプのランキング</h2><span class="small">'+mdw(dt)+'</span></div><ol class="rank box">'+order.map((t,i)=>'<li'+(t===v.t?' class="me"':'')+'><span class="n">'+(i+1)+'</span>'+svgMo(t)+'<span class="nm">'+esc(TYPES[t].name)+'<span class="small">'+(t+1)+'月生まれ'+(t===v.t?'・あなた':'')+'</span></span><span class="chip">'+TIER[Math.floor(i/3)]+'</span></li>').join('')+'</ol><p class="small">タイプは生まれた月で決まります。ランキングは毎日0時に変わります。</p></section>'}
+
+function cardHTML(v){
+  if(v.t<0)return '<section class="sec" id="card"><h2>今日の1枚</h2><div class="box card-area"><div class="flip" aria-hidden="true"><div class="flip-in"><div class="face back"><div>きょう<br>めくり</div></div></div></div><p>誕生日を入れると、毎日1枚カードがひけます。</p></div></section>';
+  const f=fortune(v.k,v.t),c=CARDS[f.card],me=v.k+'-'+v.t;
+  const open=v.mode==='shared'||(DEMO?DEMO.drawn:store.get(DKEY)===me);
+  return '<section class="sec" id="card"><h2>今日の1枚</h2><div class="box card-area"><button class="flip'+(open?' open':'')+'" type="button" data-act="draw" aria-label="カードをめくる"'+(open?' disabled':'')+'><div class="flip-in"><div class="face back"><div>きょう<br>めくり</div></div><div class="face front"><svg class="art" viewBox="0 0 120 140" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+c.a+'</svg><div class="cn">'+esc(c.n)+'</div></div></div></button>'+
+   '<div class="card-text" id="cardText"'+(open?'':' hidden')+'><p class="small">'+esc(c.n)+'のカード</p><p class="key">'+esc(c.k)+'</p><p>'+esc(c.m)+'</p></div>'+
+   (open?'':'<div class="card-text" id="cardHint"><p>カードは1日1枚。タップしてめくってね。</p><button class="btn ink" type="button" data-act="draw">1枚めくる</button></div>')+'</div></section>'}
+
+function shareText(v){const f=fortune(v.k,v.t),dt=dateOf(v.k);return 'きょうめくり｜'+md(dt)+'の「'+TYPES[v.t].name+'」タイプは'+f.rank+'位。ラッキーカラーは'+f.color[0]+'、今日のひとこと「'+f.word+'」'}
+function shareHTML(v){if(v.t<0)return '';const url=base()+'#'+shareHash(v.k,v.t),txt=shareText(v);
+  return '<section class="sec" id="share"><h2>結果を送る</h2><div class="box sec"><p class="small">送った相手がリンクを開くと、この日のこのタイプの結果が見られます（誕生日は送られません）。</p><div class="btns three"><button class="btn" type="button" data-act="copy">リンクをコピー</button><a class="btn line" href="https://line.me/R/share?text='+encodeURIComponent(txt+'\n'+url)+'" target="_blank" rel="noopener">LINEで送る</a><a class="btn ink" href="https://x.com/intent/post?text='+encodeURIComponent(txt+'\n'+url)+'" target="_blank" rel="noopener">Xで送る</a></div><input class="cpbox" id="cpbox" readonly value="'+esc(url)+'" aria-label="結果のリンク"'+(DEMO&&DEMO.copybox?'':' hidden')+'><p class="small" id="cpmsg" role="status">'+(DEMO&&DEMO.copybox?'自動でコピーできませんでした。上のリンクを長押ししてコピーしてね。':'')+'</p><p class="small">「LINEで送る」はスマホのLINEアプリ用です。パソコンでは「リンクをコピー」を使ってね。</p></div></section>'}
+
+function footHTML(){return '<div data-adslot="footer"></div><div class="foot"><p><b>占いは楽しみのためのものです。</b>お金・健康・恋愛などの大事なことは、占いだけで決めないでね。</p><p class="small">誕生日はこの端末の中（ブラウザの保存領域）だけに保存し、どこにも送りません。登録なし・無料です。</p><p class="small">きょうめくり｜だるま。</p></div>'}
+
+function render(){
+  const v=view();
+  $('#topDate').textContent=mdw(NOW);
+  $('#app').innerHTML='<div class="grid"><div class="col">'+pageHTML(v)+'<div data-adslot="result"></div>'+typeHTML(v)+'</div><div class="col side">'+cardHTML(v)+rankHTML(v)+shareHTML(v)+'</div></div>';
+  $('#foot').innerHTML=footHTML();
+  mountAds(document);
+  document.querySelectorAll('form.form').forEach(bindDays);
+}
+function bindDays(form){if(!form)return;const M=form.querySelector('select[id=bdM]'),D=form.querySelector('select[id=bdD]');
+  M.addEventListener('change',()=>{const m=+M.value,cur=+D.value;D.textContent='';for(let i=1;i<=daysIn(m);i++){const o=document.createElement('option');o.value=i;o.textContent=i+'日';if(i===Math.min(cur,daysIn(m)))o.selected=true;D.appendChild(o)}});
+  form.addEventListener('submit',e=>{e.preventDefault();const m=+M.value,d=+D.value;if(typeOf(m,d)<0)return;BD={m,d};if(!DEMO)store.set(KEY,JSON.stringify(BD));
+    if(location.hash&&!DEMO){try{history.replaceState(null,'',location.href.split('#')[0])}catch(_){location.hash=''}}render();const p=document.getElementById('page');if(p&&p.scrollIntoView)p.scrollIntoView({block:'start'})})}
+
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const act=b.dataset.act;
+  if(act==='draw'){const v=view();if(v.t<0)return;if(!DEMO)store.set(DKEY,v.k+'-'+v.t);else DEMO.drawn=true;
+    const fl=document.querySelector('.flip');fl.classList.add('open');fl.disabled=true;const ct=document.getElementById('cardText');if(ct)ct.hidden=false;const ch=document.getElementById('cardHint');if(ch)ch.remove()}
+  if(act==='mine'){if(DEMO){DEMO.hash=''}else{try{history.replaceState(null,'',location.href.split('#')[0])}catch(_){location.hash=''}}render();window.scrollTo(0,0)}
+  if(act==='edit'){const eb=document.getElementById('editBox');if(eb)eb.hidden=!eb.hidden}
+  if(act==='forget'){store.del(KEY);store.del(DKEY);BD=null;render();window.scrollTo(0,0)}
+  if(act==='copy'){const box=document.getElementById('cpbox'),msg=document.getElementById('cpmsg');
+    try{await navigator.clipboard.writeText(box.value);msg.textContent='リンクをコピーしました。';b.textContent='コピーしました'}
+    catch(err){box.hidden=false;box.focus();box.select();msg.textContent='自動でコピーできませんでした。上のリンクを長押しして（パソコンは Ctrl+C で）コピーしてね。'}}
+});
+
+/* ===== 見本データ（確認用。#demo-画面名[-dark|-light]） 画面名: start today rank card share shared error ===== */
+function demo(h){const parts=h.split('-'),name=parts[1]||'start';
+  if(parts.includes('dark'))document.documentElement.dataset.theme='dark';
+  if(parts.includes('light'))document.documentElement.dataset.theme='light';
+  NOW=new Date(2026,11,5,8,0);BD=name==='start'?null:{m:4,d:10};
+  DEMO={hash:name==='shared'?'r-20261205-t08':name==='error'?'r-2026xx05-t99':'',drawn:name==='card'||name==='share',copybox:name==='share'};
+  render();
+  const target={rank:'#rank',card:'#card',share:'#share'}[name];
+  if(target){const el=document.querySelector(target);if(el)window.scrollTo(0,el.getBoundingClientRect().top+window.scrollY-12)}}
+
+/* ===== 自己テスト（#selftest） ===== */
+function selftest(){let ok=0,ng=0;const out=[];const t=(nm,c)=>{if(c)ok++;else{ng++;if(out.length<40)out.push('NG: '+nm)}};
+  const bad=s=>typeof s!=='string'||!s.trim()||/undefined|NaN|null/.test(s);
+  // 12タイプ × 366日（2028年はうるう年）
+  for(let i=0;i<366;i++){const dt=new Date(2028,0,1+i),k=keyOf(dt);
+    const order=ranking(k);t('ranking '+k,order.length===12&&new Set(order).size===12&&order.every(x=>x>=0&&x<12));
+    for(let ty=0;ty<12;ty++){const f=fortune(k,ty);const st=f.stars;
+      t('fortune '+k+' t'+ty,f.rank>=1&&f.rank<=12&&order[f.rank-1]===ty&&[st.all,st.love,st.money,st.study].every(n=>Number.isInteger(n)&&n>=1&&n<=5)&&
+        ![f.overall,f.love,f.money,f.study,f.color[0],f.item,f.word,f.hint].some(bad)&&/^#[0-9a-f]{6}$/.test(f.color[1])&&CARDS[f.card]&&!bad(CARDS[f.card].n))}}
+  t('366 days in 2028',keyOf(new Date(2028,0,366))==='20281231');
+  // 同じ日・同じタイプなら同じ結果
+  for(let i=0;i<60;i++){const k=keyOf(new Date(2026,0,1+i*7)),ty=i%12;t('same '+k,JSON.stringify(fortune(k,ty))===JSON.stringify(fortune(k,ty))&&ranking(k).join()===ranking(k).join())}
+  t('days differ',ranking('20261205').join()!==ranking('20261206').join());
+  // 誕生日の境目
+  for(let m=1;m<=12;m++){t('first day m'+m,typeOf(m,1)===m-1);t('last day m'+m,typeOf(m,daysIn(m))===m-1);t('over day m'+m,typeOf(m,daysIn(m)+1)===-1)}
+  t('feb 29',typeOf(2,29)===1);t('feb 30',typeOf(2,30)===-1);t('dec 31',typeOf(12,31)===11);t('jan 1',typeOf(1,1)===0);t('month 0',typeOf(0,5)===-1);t('month 13',typeOf(13,1)===-1);t('text',typeOf('a',1)===-1);
+  t('dec31 -> jan1 key',keyOf(new Date(2026,11,31+1))==='20270101');
+  t('local date',keyOf(new Date(2026,11,5,23,59))==='20261205'&&keyOf(new Date(2026,11,5,0,0))==='20261205');
+  // 結果のリンク
+  for(let ty=0;ty<12;ty++){const h=shareHash('20261205',ty),p=parseShare(h);t('link '+h,/^[A-Za-z0-9-]+$/.test(h)&&p&&p.k==='20261205'&&p.t===ty)}
+  t('link leap',!!parseShare('r-20280229-t02'));
+  ['r-20270229-t01','r-20261305-t01','r-20261205-t00','r-20261205-t13','r-2026120-t01','r-20261205-t1','r-x','','settings','r-20261205-t03-x','r-19991231-t01','r-21000101-t01'].forEach(h=>t('bad link '+h,parseShare(h)===null));
+  const saveDemo=DEMO;DEMO={hash:'r-2026xx05-t99'};const ev=view();t('error view',ev.mode==='error'&&pageHTML(ev).includes('link-error'));
+  DEMO={hash:'r-20261205-t03'};const sv=view();t('shared view',sv.mode==='shared'&&sv.k==='20261205'&&sv.t===2&&pageHTML(sv).includes(TYPES[2].name));DEMO=saveDemo;
+  // 広告
+  t('ads empty',pickAd('result',[])===null&&pickAd('footer',undefined)===null);
+  t('ads house',pickAd('result',[{slot:'result',type:'house',title:'A',text:'b',url:'https://example.com/'}]).title==='A');
+  t('ads empty url',pickAd('footer',[{slot:'footer',type:'house',title:'A',url:''}])===null);
+  t('ads skip empty url',pickAd('footer',[{slot:'footer',type:'house',title:'A',url:''},{slot:'footer',type:'house',title:'B',url:'https://example.com/'}]).title==='B');
+  t('ads wrong slot',pickAd('result',[{slot:'footer',type:'house',title:'A',url:'https://example.com/'}])===null);
+  t('ads bad url',pickAd('result',[{slot:'result',type:'house',title:'A',url:'javascript:alert(1)'}])===null);
+  t('ads code',pickAd('footer',[{slot:'footer',type:'code',html:'<ins></ins>'}]).type==='code');
+  t('ads html label',adHTML(pickAd('result',ADS)).includes('PR'));
+  t('ads config',Array.isArray(ADS)&&pickAd('result',ADS)!==null);
+  // データの量
+  t('cards >= 20',CARDS.length>=20&&new Set(CARDS.map(c=>c.n)).size===CARDS.length&&CARDS.every(c=>!bad(c.n)&&!bad(c.k)&&!bad(c.m)&&c.a.includes('<')));
+  t('types 12',TYPES.length===12&&TYPES.every(x=>!bad(x.name)&&!bad(x.desc)&&!bad(x.good)));
+  t('pools',OPEN.every(p=>p.length>=10)&&ACTION.length>=20&&WORDS.length>=30&&HINTS.length>=30&&ITEMS.length>=30&&COLORS.length>=20);
+  t('share text',!bad(shareText({k:'20261205',t:3})));
+  const pass=ng===0;
+  $('#topDate').textContent='';$('#foot').innerHTML='';
+  $('#app').innerHTML='<div class="selftest box"><h2 id="stline"></h2><pre id="selftest"></pre></div>';
+  $('#stline').textContent=(pass?'SELFTEST PASS ':'SELFTEST FAIL ')+ok+'/'+(ok+ng);
+  $('#selftest').textContent=out.join('\n')||'all ok';
+}
+
+function route(){const h=location.hash.slice(1);
+  if(h==='selftest'){selftest();return}
+  if(h.startsWith('demo-')){demo(h);return}
+  DEMO=null;NOW=new Date();render()}
+BD=loadBD();
+window.addEventListener('hashchange',route);
+route();
+}
+</script>
+</body>
+</html>
