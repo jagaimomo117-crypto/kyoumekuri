@@ -320,7 +320,7 @@ function pickAd(slot,list){for(const a of (Array.isArray(list)?list:[])){if(!a||
   if(a.type==='code'&&typeof a.html==='string'&&a.html.trim())return a}return null}
 function adHTML(a){if(!a)return '';
   if(a.type==='code')return '<div class="ad-slot"><p class="ad-label"><i>広告</i>スポンサー</p><div class="ad-code" data-code="1"></div></div>';
-  return '<div class="ad-slot"><p class="ad-label"><i>PR</i>だるま。の自社広告</p><a class="ad" href="'+esc(a.url.trim())+'" target="_blank" rel="noopener"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(AD_ART[a.art]||AD_ART.sticker)+'</svg><span><b>'+esc(a.title)+'</b><span class="small">'+esc(a.text||'')+'</span></span><span class="go">ひらく</span></a></div>'}
+  return '<div class="ad-slot"><p class="ad-label"><i>PR</i>Party Cueの自社広告</p><a class="ad" href="'+esc(a.url.trim())+'" target="_blank" rel="noopener"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(AD_ART[a.art]||AD_ART.sticker)+'</svg><span><b>'+esc(a.title)+'</b><span class="small">'+esc(a.text||'')+'</span></span><span class="go">ひらく</span></a></div>'}
 function mountAds(root){root.querySelectorAll('[data-adslot]').forEach(el=>{const a=pickAd(el.dataset.adslot,ADS);el.innerHTML=adHTML(a);el.hidden=!a;
   if(a&&a.type==='code'){const box=el.querySelector('.ad-code');try{box.innerHTML=a.html;box.querySelectorAll('script').forEach(o=>{const s=document.createElement('script');for(const at of o.attributes)s.setAttribute(at.name,at.value);s.text=o.text;o.replaceWith(s)})}catch(e){}}})}
 
@@ -384,7 +384,7 @@ function shareText(v){const f=fortune(v.k,v.t),dt=dateOf(v.k);return 'きょう�
 function shareHTML(v){if(v.t<0)return '';const url=base()+'#'+shareHash(v.k,v.t),txt=shareText(v);
   return '<section class="sec" id="share"><h2>結果を送る</h2><div class="box sec"><p class="small">送った相手がリンクを開くと、この日のこのタイプの結果が見られます（誕生日は送られません）。</p><div class="btns three"><button class="btn" type="button" data-act="copy">リンクをコピー</button><a class="btn line" href="https://line.me/R/share?text='+encodeURIComponent(txt+'\n'+url)+'" target="_blank" rel="noopener">LINEで送る</a><a class="btn ink" href="https://x.com/intent/post?text='+encodeURIComponent(txt+'\n'+url)+'" target="_blank" rel="noopener">Xで送る</a></div><input class="cpbox" id="cpbox" readonly value="'+esc(url)+'" aria-label="結果のリンク"'+(DEMO&&DEMO.copybox?'':' hidden')+'><p class="small" id="cpmsg" role="status">'+(DEMO&&DEMO.copybox?'自動でコピーできませんでした。上のリンクを長押ししてコピーしてね。':'')+'</p><p class="small">「LINEで送る」はスマホのLINEアプリ用です。パソコンでは「リンクをコピー」を使ってね。</p></div></section>'}
 
-function footHTML(){return '<div data-adslot="footer"></div><div class="foot"><p><b>占いは楽しみのためのものです。</b>お金・健康・恋愛などの大事なことは、占いだけで決めないでね。</p><p class="small">誕生日はこの端末の中（ブラウザの保存領域）だけに保存し、どこにも送りません。登録なし・無料です。</p><p class="small">きょうめくり｜だるま。</p></div>'}
+function footHTML(){return '<div data-adslot="footer"></div><div class="foot"><p><b>占いは楽しみのためのものです。</b>お金・健康・恋愛などの大事なことは、占いだけで決めないでね。</p><p class="small">誕生日はこの端末の中（ブラウザの保存領域）だけに保存し、どこにも送りません。登録なし・無料です。</p><p class="small">きょうめくり｜Party Cue</p></div>'}
 
 function render(){
   const v=view();
